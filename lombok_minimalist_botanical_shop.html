@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LO — Minimalist Botanical Atelier</title>
+  <!-- Google Fonts: Montserrat & Plus Jakarta Sans for clean Scandinavian geometric typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Montserrat"', 'sans-serif'],
+            display: ['"Montserrat"', 'sans-serif'],
+          },
+          colors: {
+            charcoal: '#1A1A1A',
+            muted: '#7A7A7A',
+            softgray: '#F4F4F4',
+            warmgray: '#EAEAEA',
+            hairline: '#E2E2E2',
+          },
+          letterSpacing: {
+            ultra: '0.28em',
+            wide2: '0.18em',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom Motion & Micro-interactions */
+    body {
+      font-family: 'Plus Jakarta Sans', 'Montserrat', sans-serif;
+      color: #1A1A1A;
+      background-color: #FFFFFF;
+      overflow-x: hidden;
+    }
+
+    /* Smooth image zoom on hover */
+    .botanical-zoom {
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+    }
+    .group:hover .botanical-zoom {
+      transform: scale(1.045);
+    }
+
+    /* Underline slide-in animation for ADD TO BAG */
+    .btn-underline {
+      position: relative;
+      display: inline-block;
+      padding-bottom: 4px;
+    }
+    .btn-underline::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background-color: #D4D4D4;
+    }
+    .btn-underline::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background-color: #1A1A1A;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-underline:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    /* Scroll Reveal Motion */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero slide transition */
+    .hero-fade-enter {
+      animation: heroFadeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes heroFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Subtle floating motion for botanical stems */
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      50% { transform: rotate(0.7deg) translateY(-3px); }
+    }
+    .botanical-sway {
+      animation: gentleSway 7s ease-in-out infinite;
+    }
+
+    /* Sliding Nav Highlight (Pill Navigation) */
+    .nav-pill-track {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 9999px;
+      background-color: #F4F4F4;
+      border: 1px solid #E2E2E2;
+    }
+    .nav-pill-slider {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
+      border-radius: 9999px;
+      background-color: #1A1A1A;
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.4s cubic-bezier(.2, .9, .3, 1.1), width 0.4s cubic-bezier(.2, .9, .3, 1.1);
+      will-change: transform, width;
+    }
+    .nav-pill-item {
+      position: relative;
+      z-index: 1;
+      border-radius: 9999px;
+      color: #1A1A1A;
+      transition: color 0.3s ease;
+      user-select: none;
+    }
+    .nav-pill-item.is-highlighted {
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-charcoal selection:text-white">
+
+  <!-- Main Centered Page Container (Matches the clean framed architectural layout) -->
+  <div class="max-w-[1360px] mx-auto bg-white min-h-screen relative">
+
+    <!-- ==================== TOP NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md transition-all duration-300">
+      <div class="px-6 sm:px-12 lg:px-16 h-20 sm:h-24 flex items-center justify-between">
+        <!-- Brand Logo -->
+        <a href="#" class="font-display font-semibold text-lg sm:text-xl tracking-[0.15em] text-charcoal hover:opacity-70 transition-opacity">
+          LO
+        </a>
+
+        <!-- Desktop Navigation with Sliding Pill Highlight -->
+        <div class="hidden md:flex items-center space-x-6">
+          <nav id="desktop-nav-pill" aria-label="Main Navigation" class="nav-pill-track text-[10px] font-medium tracking-ultra">
+            <!-- Sliding Pill Background -->
+            <span id="nav-pill-slider" class="nav-pill-slider" aria-hidden="true"></span>
+
+            <a href="#shop-grid" data-nav-key="shop" onclick="selectNavItem(this)" class="nav-pill-item is-highlighted px-5 py-2 uppercase">
+              SHOP
+            </a>
+            <button type="button" data-nav-key="story" onclick="selectNavItem(this); openInfoModal('story')" class="nav-pill-item px-5 py-2 uppercase tracking-ultra cursor-pointer">
+              OUR STORY
+            </button>
+            <button type="button" data-nav-key="blog" onclick="selectNavItem(this); openInfoModal('blog')" class="nav-pill-item px-5 py-2 uppercase tracking-ultra cursor-pointer">
+              BLOG
+            </button>
+          </nav>
+
+          <button onclick="toggleCart(true)" class="flex items-center space-x-2 text-[11px] font-medium hover:text-muted transition-colors py-2 uppercase tracking-ultra text-charcoal">
+            <span>BAG</span>
+            <span id="nav-cart-count" class="inline-flex items-center justify-center bg-charcoal text-white text-[9px] w-5 h-5 rounded-full transition-transform duration-300">0</span>
+          </button>
+        </div>
+
+        <!-- Mobile Right Controls (Bag + Hamburger) -->
+        <div class="flex items-center space-x-5 md:hidden">
+          <button onclick="toggleCart(true)" class="flex items-center space-x-1.5 text-[11px] font-medium tracking-wide2 text-charcoal">
+            <span>BAG</span>
+            <span id="mobile-cart-count" class="inline-flex items-center justify-center bg-charcoal text-white text-[9px] w-5 h-5 rounded-full">0</span>
+          </button>
+          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="p-2 text-charcoal focus:outline-none">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path id="menu-icon-path" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-hairline px-6 py-6 space-y-4">
+        <a href="#shop-grid" onclick="toggleMobileMenu()" class="block text-xs font-medium tracking-ultra text-charcoal py-2">SHOP</a>
+        <button onclick="toggleMobileMenu(); openInfoModal('story')" class="block w-full text-left text-xs font-medium tracking-ultra text-charcoal py-2">OUR STORY</button>
+        <button onclick="toggleMobileMenu(); openInfoModal('blog')" class="block w-full text-left text-xs font-medium tracking-ultra text-charcoal py-2">BLOG</button>
+        <button onclick="toggleMobileMenu(); openInfoModal('contact')" class="block w-full text-left text-xs font-medium tracking-ultra text-charcoal py-2">CONTACT US</button>
+      </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative overflow-hidden">
+      <!-- Upper Split Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[520px] sm:min-h-[600px] lg:min-h-[640px]">
+        
+        <!-- Left White Canvas: + SPRING + COLLECTION + SHOP -->
+        <div class="lg:col-span-5 bg-white px-6 sm:px-12 lg:pl-16 lg:pr-8 pt-10 pb-12 lg:py-20 flex flex-col justify-center z-10">
+          <div class="reveal-up">
+            <div class="text-[10px] sm:text-[11px] font-medium tracking-ultra text-charcoal space-y-2.5 uppercase">
+              <div class="text-muted">+</div>
+              <div>SPRING</div>
+              <div class="text-muted">+</div>
+              <div>COLLECTION</div>
+              <div class="text-muted">+</div>
+            </div>
+            <h1 class="mt-6 font-display font-medium text-4xl sm:text-5xl lg:text-[54px] tracking-[0.22em] text-charcoal leading-tight">
+              SHOP
+            </h1>
+          </div>
+        </div>
+
+        <!-- Right Soft Gray Architectural Studio Image -->
+        <div class="lg:col-span-7 bg-[#EFEFEF] relative flex items-end justify-center min-h-[380px] sm:min-h-[460px] lg:min-h-full overflow-hidden group cursor-pointer" onclick="openQuickView(heroSlides[currentHeroIdx].id)">
+          <!-- Subtle studio wall-to-table horizon line -->
+          <div class="absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-b from-[#E5E5E5] to-[#DCDCDC]"></div>
+          
+          <!-- High-craft Botanical Glass Vase Illustration / Studio Render -->
+          <div id="hero-visual-container" class="relative z-10 w-full max-w-[460px] px-8 pt-8 pb-12 sm:pb-24 flex justify-center items-end transition-transform duration-700 group-hover:scale-[1.03]">
+            <!-- Dynamically injected SVG/Art composition matching Lombok photography -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Overlapping Bottom Feature Strip (RICHARD + 01/02/03/04 Pagination) -->
+      <div class="relative lg:-mt-40 z-20 bg-[#EAEAEA]/92 backdrop-blur-sm border-t border-white/60">
+        <div class="px-6 sm:px-12 lg:px-16 py-8 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-8">
+          
+          <!-- Featured Product Info (Left) -->
+          <div id="hero-product-info" class="max-w-md hero-fade-enter">
+            <div class="flex items-center space-x-3">
+              <h2 id="hero-title" class="font-display font-medium text-xs sm:text-sm tracking-ultra text-charcoal uppercase">
+                RICHARD
+              </h2>
+              <span id="hero-price" class="text-[11px] tracking-wide2 text-muted font-light">$48</span>
+            </div>
+            <div class="w-4 h-[1px] bg-charcoal/40 my-3.5"></div>
+            <p id="hero-desc" class="text-[11px] sm:text-xs leading-relaxed text-muted font-light max-w-xs">
+              Eucalyptus cinerea stems poised in a hand-blown cylindrical apothecary glass vessel.
+            </p>
+            <div class="mt-5 flex items-center space-x-6">
+              <button id="hero-add-btn" onclick="addHeroToCart(this)" class="btn-underline text-[10px] font-semibold tracking-ultra text-charcoal uppercase cursor-pointer">
+                ADD TO BAG
+              </button>
+              <button onclick="openQuickView(heroSlides[currentHeroIdx].id)" class="text-[10px] tracking-wide2 text-muted hover:text-charcoal transition-colors uppercase">
+                DETAILS
+              </button>
+            </div>
+          </div>
+
+          <!-- Vertical Numeric Pagination 01 02 03 04 (Right) -->
+          <div class="flex sm:flex-col items-center sm:items-end space-x-5 sm:space-x-0 sm:space-y-2.5 self-start sm:self-end">
+            <button onclick="setHeroSlide(0)" data-slide="0" class="hero-dot text-[10px] font-semibold tracking-ultra text-charcoal transition-all duration-300 relative pr-0 sm:pr-4">
+              01
+            </button>
+            <button onclick="setHeroSlide(1)" data-slide="1" class="hero-dot text-[10px] font-normal tracking-ultra text-muted hover:text-charcoal transition-all duration-300 relative pr-0 sm:pr-4">
+              02
+            </button>
+            <button onclick="setHeroSlide(2)" data-slide="2" class="hero-dot text-[10px] font-normal tracking-ultra text-muted hover:text-charcoal transition-all duration-300 relative pr-0 sm:pr-4">
+              03
+            </button>
+            <button onclick="setHeroSlide(3)" data-slide="3" class="hero-dot text-[10px] font-normal tracking-ultra text-muted hover:text-charcoal transition-all duration-300 relative pr-0 sm:pr-4">
+              04
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CHECKERBOARD PRODUCT GRID ==================== -->
+    <main id="shop-grid" class="w-full">
+
+      <!-- ROW 1: Left Text (PHILIP) | Right Image -->
+      <article class="grid grid-cols-1 md:grid-cols-2">
+        <!-- Text Cell (Order 2 on mobile so image appears first, Order 1 on desktop) -->
+        <div class="order-2 md:order-1 bg-white aspect-auto md:aspect-square flex flex-col items-center justify-center text-center px-8 py-16 sm:py-20 lg:p-16 reveal-up">
+          <h3 onclick="openQuickView('philip')" class="cursor-pointer font-display font-medium text-xs sm:text-sm tracking-ultra text-charcoal uppercase hover:opacity-65 transition-opacity">
+            PHILIP
+          </h3>
+          <span class="text-[11px] text-muted tracking-wide2 mt-1">$42</span>
+          <div class="w-4 h-[1px] bg-charcoal/30 my-4"></div>
+          <p class="text-[11px] sm:text-xs leading-relaxed text-muted font-light max-w-[240px]">
+            Silver dollar eucalyptus branches arranged in a tapered Nordic lab bottle for serene airiness.
+          </p>
+          <button onclick="addToCart('philip', this)" class="mt-6 btn-underline text-[10px] font-semibold tracking-ultra text-charcoal uppercase cursor-pointer">
+            ADD TO BAG
+          </button>
+        </div>
+
+        <!-- Image Cell (Order 1 on mobile, Order 2 on desktop) -->
+        <div onclick="openQuickView('philip')" class="order-1 md:order-2 bg-[#ECECEC] aspect-square relative overflow-hidden flex items-end justify-center group cursor-pointer">
+          <div class="absolute inset-x-0 bottom-0 h-[24%] bg-[#E2E2E2]"></div>
+          <div class="botanical-zoom relative z-10 w-full h-full flex items-end justify-center pb-10 sm:pb-14 px-8" id="art-philip"></div>
+        </div>
+      </article>
+
+      <!-- ROW 2: Left Image | Right Text (OLIVIA) -->
+      <article class="grid grid-cols-1 md:grid-cols-2">
+        <!-- Image Cell -->
+        <div onclick="openQuickView('olivia')" class="bg-[#ECECEC] aspect-square relative overflow-hidden flex items-end justify-center group cursor-pointer">
+          <div class="absolute inset-x-0 bottom-0 h-[24%] bg-[#E2E2E2]"></div>
+          <div class="botanical-zoom relative z-10 w-full h-full flex items-end justify-center pb-10 sm:pb-14 px-8" id="art-olivia"></div>
+        </div>
+
+        <!-- Text Cell -->
+        <div class="bg-white aspect-auto md:aspect-square flex flex-col items-center justify-center text-center px-8 py-16 sm:py-20 lg:p-16 reveal-up">
+          <h3 onclick="openQuickView('olivia')" class="cursor-pointer font-display font-medium text-xs sm:text-sm tracking-ultra text-charcoal uppercase hover:opacity-65 transition-opacity">
+            OLIVIA
+          </h3>
+          <span class="text-[11px] text-muted tracking-wide2 mt-1">$56</span>
+          <div class="w-4 h-[1px] bg-charcoal/30 my-4"></div>
+          <p class="text-[11px] sm:text-xs leading-relaxed text-muted font-light max-w-[240px]">
+            Sculptural split-leaf Monstera deliciosa stem rooted in a minimalist clear glass orb.
+          </p>
+          <button onclick="addToCart('olivia', this)" class="mt-6 btn-underline text-[10px] font-semibold tracking-ultra text-charcoal uppercase cursor-pointer">
+            ADD TO BAG
+          </button>
+        </div>
+      </article>
+
+      <!-- ROW 3: Left Text (GRACE) | Right Image -->
+      <article class="grid grid-cols-1 md:grid-cols-2">
+        <!-- Text Cell (Order 2 on mobile, Order 1 on desktop) -->
+        <div class="order-2 md:order-1 bg-white aspect-auto md:aspect-square flex flex-col items-center justify-center text-center px-8 py-16 sm:py-20 lg:p-16 reveal-up">
+          <h3 onclick="openQuickView('grace')" class="cursor-pointer font-display font-medium text-xs sm:text-sm tracking-ultra text-charcoal uppercase hover:opacity-65 transition-opacity">
+            GRACE
+          </h3>
+          <span class="text-[11px] text-muted tracking-wide2 mt-1">$52</span>
+          <div class="w-4 h-[1px] bg-charcoal/30 my-4"></div>
+          <p class="text-[11px] sm:text-xs leading-relaxed text-muted font-light max-w-[240px]">
+            Twin heart-shaped Anthurium foliage leaves suspended in a hand-blown glass bubble vase.
+          </p>
+          <button onclick="addToCart('grace', this)" class="mt-6 btn-underline text-[10px] font-semibold tracking-ultra text-charcoal uppercase cursor-pointer">
+            ADD TO BAG
+          </button>
+        </div>
+
+        <!-- Image Cell (Order 1 on mobile, Order 2 on desktop) -->
+        <div onclick="openQuickView('grace')" class="order-1 md:order-2 bg-[#ECECEC] aspect-square relative overflow-hidden flex items-end justify-center group cursor-pointer">
+          <div class="absolute inset-x-0 bottom-0 h-[24%] bg-[#E2E2E2]"></div>
+          <div class="botanical-zoom relative z-10 w-full h-full flex items-end justify-center pb-10 sm:pb-14 px-8" id="art-grace"></div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- ==================== CRUMPLED PAPER REVEAL EXHIBITION POSTER ==================== -->
+    <section id="editorial-poster" class="bg-[#F4F4F4] border-t border-hairline py-16 sm:py-24 px-6 sm:px-12 lg:px-16 overflow-hidden">
+      <div class="max-w-5xl mx-auto">
+        <!-- Minimalist Editorial Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal-up">
+          <div>
+            <span class="text-[10px] font-medium tracking-ultra text-muted uppercase">EXHIBITION PRINT · NO. 05</span>
+            <h2 class="mt-2 font-display font-medium text-lg sm:text-xl tracking-ultra text-charcoal uppercase">
+              BOTANICAL STUDY POSTER
+            </h2>
+          </div>
+          <div class="flex items-center space-x-6">
+            <span id="paper-phase-label" class="text-[10px] tracking-ultra text-muted uppercase">UNFOLDING</span>
+            <button type="button" onclick="replayCrumpledPaper()" class="btn-underline text-[10px] font-semibold tracking-ultra text-charcoal uppercase cursor-pointer">
+              REPLAY MOTION
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Canvas 2D Stage -->
+        <div id="paper-canvas-stage" class="relative w-full h-[460px] sm:h-[580px] lg:h-[660px] bg-[#ECECEC] border border-hairline rounded-sm overflow-hidden cursor-pointer select-none group" title="點擊海報重新播放揉紙攤開動畫">
+          <canvas id="crumpled-paper-canvas" class="block w-full h-full"></canvas>
+
+          <!-- Subtle Bottom Hint Overlay -->
+          <div class="absolute bottom-5 inset-x-0 flex items-center justify-center pointer-events-none">
+            <span class="px-4 py-1.5 bg-white/80 backdrop-blur-sm border border-hairline rounded-full text-[9px] font-medium tracking-ultra text-charcoal/80 uppercase transition-opacity duration-300 group-hover:opacity-100">
+              CLICK POSTER TO REPLAY
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIGITAL RAIN TELEMETRY (MATRIX RAIN) ==================== -->
+    <section id="matrix-section" class="relative w-full h-[460px] sm:h-[540px] bg-charcoal border-t border-b border-[#2E2E2E] overflow-hidden select-none">
+      <!-- Full-bleed Canvas 2D Digital Rain -->
+      <canvas id="matrix-rain-canvas" class="block w-full h-full"></canvas>
+
+      <!-- Subtle Top & Bottom Architectural Edge Vignettes -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-charcoal/80 to-transparent"></div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-charcoal/80 to-transparent"></div>
+
+      <!-- Centered Minimalist Frosted Charcoal Card -->
+      <div class="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
+        <div class="pointer-events-auto max-w-md w-full bg-charcoal/75 backdrop-blur-md border border-white/15 rounded-sm px-7 py-8 sm:px-10 sm:py-9 text-center shadow-2xl reveal-up">
+          <div class="flex items-center justify-center space-x-2 text-[9px] font-medium tracking-ultra text-[#8C8C8C] uppercase">
+            <span>BOTANICAL ARCHIVE</span>
+            <span class="text-white/30">//</span>
+            <span class="text-white">06</span>
+          </div>
+
+          <h2 class="mt-3 font-display font-medium text-base sm:text-lg tracking-ultra text-white uppercase">
+            DIGITAL RAIN TELEMETRY
+          </h2>
+
+          <div class="w-5 h-[1px] bg-white/30 mx-auto my-4"></div>
+
+          <p class="text-[11px] sm:text-xs leading-relaxed text-[#CFCFCF] font-light">
+            Continuous ambient climate &amp; hydration glyph stream monitoring our Copenhagen botanical archive in monochrome rhythm.
+          </p>
+
+          <!-- Minimalist Pill Controls matching LO Aesthetic -->
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              id="matrix-density-btn"
+              onclick="toggleMatrixDensity()"
+              class="px-4 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white hover:text-charcoal text-white text-[9px] font-medium tracking-ultra uppercase transition-all duration-300 cursor-pointer"
+            >
+              DENSITY: COMPACT
+            </button>
+            <button
+              type="button"
+              onclick="resetMatrixStream()"
+              class="px-4 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white hover:text-charcoal text-white text-[9px] font-medium tracking-ultra uppercase transition-all duration-300 cursor-pointer"
+            >
+              RESET STREAM
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MINIMALIST FOOTER ==================== -->
+    <footer class="bg-white border-t border-hairline px-6 sm:px-12 lg:px-16 py-12 sm:py-16">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-8">
+        
+        <!-- Left: 4 Circular Dark Social Icons -->
+        <div class="flex items-center space-x-3.5">
+          <!-- Facebook -->
+          <a href="#social-fb" onclick="showToast('Connected to LO Botanical Facebook')" aria-label="Facebook" class="w-8 h-8 rounded-full bg-charcoal text-white flex items-center justify-center hover:scale-110 hover:bg-muted transition-all duration-300">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+          </a>
+          <!-- Instagram -->
+          <a href="#social-ig" onclick="showToast('Following @lo.botanical on Instagram')" aria-label="Instagram" class="w-8 h-8 rounded-full bg-charcoal text-white flex items-center justify-center hover:scale-110 hover:bg-muted transition-all duration-300">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <!-- Twitter / X -->
+          <a href="#social-tw" onclick="showToast('Connected to LO Botanical Journal')" aria-label="Twitter" class="w-8 h-8 rounded-full bg-charcoal text-white flex items-center justify-center hover:scale-110 hover:bg-muted transition-all duration-300">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+          </a>
+          <!-- Pinterest -->
+          <a href="#social-pin" onclick="showToast('Saved LO Botanical Lookbook on Pinterest')" aria-label="Pinterest" class="w-8 h-8 rounded-full bg-charcoal text-white flex items-center justify-center hover:scale-110 hover:bg-muted transition-all duration-300">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg>
+          </a>
+        </div>
+
+        <!-- Right: Footer Links -->
+        <div class="flex flex-wrap items-center justify-center gap-8 sm:gap-10 text-[10px] font-medium tracking-ultra text-charcoal">
+          <a href="#shop-grid" class="hover:text-muted transition-colors">SHOP</a>
+          <button onclick="openInfoModal('story')" class="hover:text-muted transition-colors uppercase tracking-ultra">OUR STORY</button>
+          <button onclick="openInfoModal('contact')" class="hover:text-muted transition-colors uppercase tracking-ultra">CONTACT US</button>
+        </div>
+
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== SLIDE-OVER CART DRAWER ==================== -->
+  <div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-charcoal/30 backdrop-blur-[2px] z-50 hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 transform translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col justify-between shadow-2xl">
+    <!-- Cart Header -->
+    <div class="px-8 py-7 border-b border-hairline flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="font-display font-medium text-xs tracking-ultra uppercase text-charcoal">YOUR BAG</span>
+        <span id="drawer-cart-count" class="text-[11px] text-muted">(0)</span>
+      </div>
+      <button onclick="toggleCart(false)" aria-label="Close Cart" class="p-2 text-muted hover:text-charcoal transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Cart Items List -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto px-8 py-6 divide-y divide-hairline">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Cart Footer / Checkout -->
+    <div class="px-8 py-7 border-t border-hairline bg-softgray/60 space-y-5">
+      <div class="flex items-center justify-between text-xs tracking-wide2">
+        <span class="text-muted uppercase">SUBTOTAL</span>
+        <span id="cart-subtotal" class="font-medium text-charcoal">$0.00</span>
+      </div>
+      <p class="text-[10px] text-muted font-light">Complimentary carbon-neutral studio courier delivery on orders over $90.</p>
+      <button onclick="handleCheckout()" class="w-full py-4 bg-charcoal text-white text-[10px] font-medium tracking-ultra uppercase rounded-sm hover:bg-charcoal/85 transition-colors">
+        PROCEED TO CHECKOUT
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== QUICK VIEW PRODUCT MODAL ==================== -->
+  <div id="quickview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6">
+    <div onclick="closeQuickView()" class="absolute inset-0 bg-charcoal/40 backdrop-blur-[2px]"></div>
+    <div class="relative bg-white w-full max-w-2xl rounded-sm overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2 z-10 hero-fade-enter">
+      <button onclick="closeQuickView()" aria-label="Close Modal" class="absolute top-4 right-4 z-20 p-2 text-muted hover:text-charcoal transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <!-- Left Art Preview -->
+      <div class="bg-[#ECECEC] relative flex items-end justify-center min-h-[280px] p-8">
+        <div class="absolute inset-x-0 bottom-0 h-[24%] bg-[#E2E2E2]"></div>
+        <div id="qv-art" class="relative z-10 w-48 h-60 flex items-end justify-center"></div>
+      </div>
+      <!-- Right Specs -->
+      <div class="p-8 sm:p-10 flex flex-col justify-between">
+        <div>
+          <span class="text-[9px] tracking-ultra text-muted uppercase">SPRING COLLECTION</span>
+          <h3 id="qv-title" class="mt-2 font-display font-medium text-lg tracking-ultra text-charcoal uppercase">RICHARD</h3>
+          <p id="qv-price" class="mt-1 text-sm text-muted font-light">$48</p>
+          <div class="w-5 h-[1px] bg-charcoal/30 my-4"></div>
+          <p id="qv-desc" class="text-xs leading-relaxed text-muted font-light"></p>
+          <div class="mt-6 space-y-2.5 border-t border-hairline pt-4 text-[11px]">
+            <div class="flex justify-between">
+              <span class="text-muted">Vessel</span>
+              <span id="qv-vessel" class="text-charcoal font-medium">Hand-blown Borosilicate</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted">Dimensions</span>
+              <span id="qv-dim" class="text-charcoal font-medium">H 24cm × Ø 9cm</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted">Care Level</span>
+              <span id="qv-care" class="text-charcoal font-medium">Indirect Light · Weekly Mist</span>
+            </div>
+          </div>
+        </div>
+        <button id="qv-add-btn" class="mt-8 w-full py-3.5 bg-charcoal text-white text-[10px] font-medium tracking-ultra uppercase rounded-sm hover:bg-charcoal/85 transition-colors">
+          ADD TO BAG
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EDITORIAL INFO MODAL (OUR STORY / BLOG / CONTACT) ==================== -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6">
+    <div onclick="closeInfoModal()" class="absolute inset-0 bg-charcoal/40 backdrop-blur-[2px]"></div>
+    <div class="relative bg-white w-full max-w-lg rounded-sm p-8 sm:p-12 shadow-2xl z-10 hero-fade-enter">
+      <button onclick="closeInfoModal()" aria-label="Close" class="absolute top-5 right-5 p-2 text-muted hover:text-charcoal transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="info-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MINIMALIST TOAST NOTIFICATION ==================== -->
+  <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-charcoal text-white text-[10px] tracking-ultra uppercase px-6 py-3.5 rounded-sm shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    ADDED TO BAG
+  </div>
+
+  <!-- ==================== INTERACTIVE LOGIC & BOTANICAL STUDIO ART ==================== -->
+  <script>
+    // Bespoke Scandinavian Studio Botanical Illustrations (Photorealistic Minimalist Vector Renders)
+    const botanicalSVGs = {
+      richard: `
+        <svg viewBox="0 0 320 380" class="w-full h-auto max-h-[370px] botanical-sway drop-shadow-[0_14px_18px_rgba(0,0,0,0.06)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="glassGrad1" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.75"/>
+              <stop offset="20%" stop-color="#D8E0DC" stop-opacity="0.25"/>
+              <stop offset="80%" stop-color="#C8D0CC" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.8"/>
+            </linearGradient>
+            <linearGradient id="waterGrad1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DCE4E0" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#BFCAC4" stop-opacity="0.65"/>
+            </linearGradient>
+            <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5B6E55"/>
+              <stop offset="100%" stop-color="#3B4A36"/>
+            </linearGradient>
+            <linearGradient id="leafSage" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7B8E74"/>
+              <stop offset="100%" stop-color="#4F6149"/>
+            </linearGradient>
+          </defs>
+          <!-- Table shadow -->
+          <ellipse cx="195" cy="356" rx="44" ry="6" fill="#000000" fill-opacity="0.08"/>
+          <!-- Stems inside & extending diagonally left -->
+          <path d="M202 338 C196 270, 175 190, 96 92" stroke="#4D5B47" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M192 336 C192 265, 182 200, 128 84" stroke="#5E6E58" stroke-width="2" stroke-linecap="round"/>
+          <!-- Eucalyptus Leaves along stem -->
+          <ellipse cx="188" cy="242" rx="13" ry="8" transform="rotate(-32 188 242)" fill="url(#leafDark)"/>
+          <ellipse cx="164" cy="218" rx="15" ry="9" transform="rotate(24 164 218)" fill="url(#leafSage)"/>
+          <ellipse cx="176" cy="186" rx="14" ry="8.5" transform="rotate(-40 176 186)" fill="url(#leafDark)"/>
+          <ellipse cx="144" cy="176" rx="16" ry="9.5" transform="rotate(18 144 176)" fill="url(#leafSage)"/>
+          <ellipse cx="154" cy="146" rx="15" ry="9" transform="rotate(-35 154 146)" fill="url(#leafDark)"/>
+          <ellipse cx="122" cy="142" rx="15" ry="9" transform="rotate(20 122 142)" fill="url(#leafSage)"/>
+          <ellipse cx="132" cy="112" rx="13" ry="8" transform="rotate(-28 132 112)" fill="url(#leafDark)"/>
+          <ellipse cx="104" cy="112" rx="12" ry="7.5" transform="rotate(15 104 112)" fill="url(#leafSage)"/>
+          <ellipse cx="94" cy="88" rx="10" ry="6" transform="rotate(-18 94 88)" fill="url(#leafDark)"/>
+          <ellipse cx="126" cy="80" rx="11" ry="6.5" transform="rotate(-55 126 80)" fill="url(#leafSage)"/>
+          <!-- Cylindrical Glass Vase -->
+          <rect x="172" y="254" width="46" height="100" rx="8" fill="url(#glassGrad1)" stroke="#C6CECA" stroke-width="1"/>
+          <!-- Water Fill -->
+          <path d="M173 296 H217 V346 C217 350 214 353 210 353 H180 C176 353 173 350 173 346 Z" fill="url(#waterGrad1)"/>
+          <!-- Water Meniscus -->
+          <ellipse cx="195" cy="296" rx="22" ry="2.5" fill="#FFFFFF" fill-opacity="0.6"/>
+          <!-- Rim Highlight -->
+          <ellipse cx="195" cy="254" rx="23" ry="3" stroke="#FFFFFF" stroke-width="1.2" fill="none"/>
+          <!-- Vertical Glass Specular Highlight -->
+          <rect x="178" y="262" width="3.5" height="82" rx="1.75" fill="#FFFFFF" fill-opacity="0.65"/>
+        </svg>
+      `,
+      philip: `
+        <svg viewBox="0 0 300 340" class="w-full h-auto max-h-[310px] drop-shadow-[0_12px_16px_rgba(0,0,0,0.06)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="150" cy="316" rx="36" ry="5" fill="#000000" fill-opacity="0.08"/>
+          <!-- Upright Silver Dollar Stems -->
+          <path d="M150 305 C148 230, 140 150, 118 68" stroke="#53664E" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M152 305 C156 230, 165 155, 182 82" stroke="#687B62" stroke-width="2" stroke-linecap="round"/>
+          <!-- Paired Silver-Green Leaves Left Stem -->
+          <circle cx="136" cy="186" r="10" fill="#7D9177"/>
+          <circle cx="154" cy="182" r="9.5" fill="#5D7057"/>
+          <circle cx="131" cy="158" r="10.5" fill="#687B62"/>
+          <circle cx="150" cy="154" r="10" fill="#81957B"/>
+          <circle cx="126" cy="130" r="10" fill="#7D9177"/>
+          <circle cx="144" cy="126" r="9.5" fill="#5D7057"/>
+          <circle cx="121" cy="102" r="9" fill="#687B62"/>
+          <circle cx="137" cy="98" r="8.5" fill="#81957B"/>
+          <circle cx="117" cy="74" r="7.5" fill="#7D9177"/>
+          <!-- Paired Leaves Right Stem -->
+          <circle cx="160" cy="166" r="9" fill="#869A80"/>
+          <circle cx="177" cy="162" r="9" fill="#64775E"/>
+          <circle cx="165" cy="138" r="9.5" fill="#768A70"/>
+          <circle cx="182" cy="134" r="9" fill="#8A9E84"/>
+          <circle cx="171" cy="110" r="8.5" fill="#64775E"/>
+          <circle cx="186" cy="106" r="8" fill="#7D9177"/>
+          <circle cx="181" cy="84" r="7" fill="#8A9E84"/>
+          <!-- Tapered Apothecary Flask -->
+          <path d="M138 205 H162 L174 298 C175 307 169 314 160 314 H140 C131 314 125 307 126 298 Z" fill="#FFFFFF" fill-opacity="0.45" stroke="#C5CDCA" stroke-width="1.2"/>
+          <!-- Water -->
+          <path d="M132 254 H168 L173 298 C174 306 168 313 160 313 H140 C132 313 126 306 127 298 Z" fill="#CBD6D0" fill-opacity="0.55"/>
+          <ellipse cx="150" cy="205" rx="12" ry="2.5" stroke="#FFFFFF" stroke-width="1.2"/>
+          <path d="M141 215 L133 296" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-opacity="0.7"/>
+        </svg>
+      `,
+      olivia: `
+        <svg viewBox="0 0 300 340" class="w-full h-auto max-h-[310px] drop-shadow-[0_12px_16px_rgba(0,0,0,0.06)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="132" cy="316" rx="34" ry="5" fill="#000000" fill-opacity="0.08"/>
+          <!-- Single Thick Monstera Petiole -->
+          <path d="M126 304 C132 250, 146 195, 165 148" stroke="#4A633E" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Sculptural Monstera Deliciosa Leaf -->
+          <g transform="translate(162, 145) rotate(-12)">
+            <path d="M0 0 C-22 -24, -56 -16, -64 6 C-52 8, -42 12, -38 16 C-50 18, -58 24, -58 32 C-44 30, -34 32, -30 36 C-42 40, -46 48, -42 54 C-26 48, -12 46, 0 58 C12 46, 26 48, 42 54 C46 48, 42 40, 30 36 C34 32, 44 30, 58 32 C58 24, 50 18, 38 16 C42 12, 52 8, 64 6 C56 -16, 22 -24, 0 0 Z" fill="#4E6B41"/>
+            <!-- Leaf Midrib & Veins -->
+            <path d="M0 2 L0 52" stroke="#6E8C5F" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M0 14 L-34 10 M0 28 L-30 28 M0 14 L34 10 M0 28 L30 28" stroke="#6E8C5F" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+          <!-- Round Glass Orb Vase -->
+          <circle cx="132" cy="278" r="36" fill="#FFFFFF" fill-opacity="0.48" stroke="#C5CDCA" stroke-width="1.2"/>
+          <!-- Lower Water Hemisphere -->
+          <path d="M97 282 A35 35 0 0 0 167 282 Z" fill="#C9D5CE" fill-opacity="0.58"/>
+          <ellipse cx="132" cy="282" rx="35" ry="3.5" fill="#FFFFFF" fill-opacity="0.65"/>
+          <ellipse cx="132" cy="243" rx="14" ry="2.5" stroke="#FFFFFF" stroke-width="1.2"/>
+          <path d="M108 262 A28 28 0 0 0 108 294" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-opacity="0.75"/>
+        </svg>
+      `,
+      grace: `
+        <svg viewBox="0 0 300 340" class="w-full h-auto max-h-[310px] drop-shadow-[0_12px_16px_rgba(0,0,0,0.06)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="150" cy="316" rx="34" ry="5" fill="#000000" fill-opacity="0.08"/>
+          <!-- Two Delicate Stems -->
+          <path d="M148 302 C142 252, 132 210, 120 176" stroke="#3F5738" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M153 302 C158 256, 168 218, 182 184" stroke="#4D6645" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Left Deep Velvet Anthurium Leaf -->
+          <path d="M120 176 C104 152, 76 164, 78 192 C80 218, 108 238, 118 254 C128 236, 150 214, 148 188 C146 164, 130 156, 120 176 Z" fill="#2E4429"/>
+          <path d="M120 178 C119 202, 118 228, 118 250" stroke="#536E4C" stroke-width="1.3"/>
+          <!-- Right Heart Leaf -->
+          <path d="M182 184 C168 164, 146 176, 150 202 C154 226, 184 242, 204 252 C206 232, 214 206, 206 186 C198 168, 188 168, 182 184 Z" fill="#3C5436"/>
+          <path d="M182 186 C188 208, 196 230, 202 248" stroke="#627D5B" stroke-width="1.3"/>
+          <!-- Round Glass Bubble Vase -->
+          <circle cx="150" cy="278" r="35" fill="#FFFFFF" fill-opacity="0.48" stroke="#C5CDCA" stroke-width="1.2"/>
+          <path d="M116 282 A34 34 0 0 0 184 282 Z" fill="#C9D5CE" fill-opacity="0.58"/>
+          <ellipse cx="150" cy="282" rx="34" ry="3.5" fill="#FFFFFF" fill-opacity="0.65"/>
+          <ellipse cx="150" cy="244" rx="14" ry="2.5" stroke="#FFFFFF" stroke-width="1.2"/>
+          <path d="M126 262 A26 26 0 0 0 126 294" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-opacity="0.75"/>
+        </svg>
+      `
+    };
+
+    // Complete Product Catalog
+    const products = {
+      richard: {
+        id: 'richard',
+        name: 'RICHARD',
+        price: 48,
+        desc: 'Eucalyptus cinerea stems poised in a hand-blown cylindrical apothecary glass vessel.',
+        vessel: 'Cylindrical Borosilicate Glass',
+        dim: 'H 28cm × Ø 8.5cm',
+        care: 'Bright Indirect Light · Refresh Water Weekly',
+        art: botanicalSVGs.richard
+      },
+      philip: {
+        id: 'philip',
+        name: 'PHILIP',
+        price: 42,
+        desc: 'Silver dollar eucalyptus branches arranged in a tapered Nordic lab bottle for serene airiness.',
+        vessel: 'Tapered Nordic Flask',
+        dim: 'H 26cm × Ø 9cm',
+        care: 'Filtered Light · Mist Foliage Occasionally',
+        art: botanicalSVGs.philip
+      },
+      olivia: {
+        id: 'olivia',
+        name: 'OLIVIA',
+        price: 56,
+        desc: 'Sculptural split-leaf Monstera deliciosa stem rooted in a minimalist clear glass orb.',
+        vessel: 'Hand-blown Glass Orb',
+        dim: 'H 25cm × Ø 12cm',
+        care: 'Medium Indirect Light · Hydroponic Ready',
+        art: botanicalSVGs.olivia
+      },
+      grace: {
+        id: 'grace',
+        name: 'GRACE',
+        price: 52,
+        desc: 'Twin heart-shaped Anthurium foliage leaves suspended in a hand-blown glass bubble vase.',
+        vessel: 'Minimalist Sphere Vase',
+        dim: 'H 23cm × Ø 11.5cm',
+        care: 'Gentle Morning Light · Room Temperature Water',
+        art: botanicalSVGs.grace
+      }
+    };
+
+    // Hero Carousel Slides (01 - 04)
+    const heroSlides = [
+      products.richard,
+      products.philip,
+      products.olivia,
+      products.grace
+    ];
+
+    let currentHeroIdx = 0;
+    let cart = [];
+
+    // Initialize Page Renders & Observers
+    window.addEventListener('DOMContentLoaded', () => {
+      // Inject SVG art into Hero & Checkerboard Grid
+      document.getElementById('hero-visual-container').innerHTML = heroSlides[0].art;
+      document.getElementById('art-philip').innerHTML = products.philip.art;
+      document.getElementById('art-olivia').innerHTML = products.olivia.art;
+      document.getElementById('art-grace').innerHTML = products.grace.art;
+
+      updateHeroPaginationUI();
+      renderCart();
+      initScrollReveal();
+      initSlidingNavHighlight();
+      initCrumpledPaperReveal();
+      initMatrixRain();
+    });
+
+    // Sliding Nav Highlight (Pill Navigation with Elastic Overshoot)
+    let activeNavItem = null;
+
+    function moveNavSliderTo(targetEl) {
+      const slider = document.getElementById('nav-pill-slider');
+      const items = document.querySelectorAll('#desktop-nav-pill .nav-pill-item');
+      if (!slider || !targetEl) return;
+
+      const offsetLeft = targetEl.offsetLeft;
+      const offsetWidth = targetEl.offsetWidth;
+
+      slider.style.transform = `translateX(${offsetLeft}px)`;
+      slider.style.width = `${offsetWidth}px`;
+
+      items.forEach((item) => {
+        if (item === targetEl) {
+          item.classList.add('is-highlighted');
+        } else {
+          item.classList.remove('is-highlighted');
+        }
+      });
+    }
+
+    function selectNavItem(el) {
+      activeNavItem = el;
+      moveNavSliderTo(activeNavItem);
+    }
+
+    function initSlidingNavHighlight() {
+      const navTrack = document.getElementById('desktop-nav-pill');
+      const items = document.querySelectorAll('#desktop-nav-pill .nav-pill-item');
+      if (!navTrack || items.length === 0) return;
+
+      // Default active item: SHOP
+      activeNavItem = items[0];
+
+      // Position slider initially without transition flash
+      const slider = document.getElementById('nav-pill-slider');
+      if (slider) {
+        slider.style.transition = 'none';
+        moveNavSliderTo(activeNavItem);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            slider.style.transition = '';
+          });
+        });
+      }
+
+      // Follow pointer across items
+      items.forEach((item) => {
+        item.addEventListener('pointerenter', () => {
+          moveNavSliderTo(item);
+        });
+      });
+
+      // Return smoothly to active page item when leaving the entire pill menu
+      navTrack.addEventListener('pointerleave', () => {
+        if (activeNavItem) {
+          moveNavSliderTo(activeNavItem);
+        }
+      });
+
+      // Recalculate position on font load & viewport resize for RWD precision
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (activeNavItem) moveNavSliderTo(activeNavItem);
+        });
+      }
+      window.addEventListener('resize', () => {
+        if (activeNavItem) moveNavSliderTo(activeNavItem);
+      });
+    }
+
+    // IntersectionObserver for Scroll Reveal Motion
+    function initScrollReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+
+      document.querySelectorAll('.reveal-up').forEach((el) => observer.observe(el));
+    }
+
+    // Switch Hero Slide (01 / 02 / 03 / 04)
+    function setHeroSlide(index) {
+      if (index === currentHeroIdx) return;
+      currentHeroIdx = index;
+      const item = heroSlides[index];
+
+      const infoBox = document.getElementById('hero-product-info');
+      const visualBox = document.getElementById('hero-visual-container');
+
+      // Trigger smooth exit/enter motion
+      infoBox.classList.remove('hero-fade-enter');
+      visualBox.style.opacity = '0';
+      visualBox.style.transform = 'translateY(8px) scale(0.98)';
+
+      setTimeout(() => {
+        document.getElementById('hero-title').textContent = item.name;
+        document.getElementById('hero-price').textContent = `$${item.price}`;
+        document.getElementById('hero-desc').textContent = item.desc;
+        visualBox.innerHTML = item.art;
+
+        void infoBox.offsetWidth; // Force reflow for CSS animation restart
+        infoBox.classList.add('hero-fade-enter');
+        visualBox.style.opacity = '1';
+        visualBox.style.transform = 'translateY(0) scale(1)';
+      }, 220);
+
+      updateHeroPaginationUI();
+    }
+
+    function updateHeroPaginationUI() {
+      document.querySelectorAll('.hero-dot').forEach((btn, idx) => {
+        if (idx === currentHeroIdx) {
+          btn.classList.remove('text-muted', 'font-normal');
+          btn.classList.add('text-charcoal', 'font-semibold');
+        } else {
+          btn.classList.add('text-muted', 'font-normal');
+          btn.classList.remove('text-charcoal', 'font-semibold');
+        }
+      });
+    }
+
+    function addHeroToCart(btnEl) {
+      addToCart(heroSlides[currentHeroIdx].id, btnEl);
+    }
+
+    // Add Item to Cart with Button Micro-interaction Feedback
+    function addToCart(productId, btnEl = null) {
+      const product = products[productId];
+      if (!product) return;
+
+      const existing = cart.find((item) => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+
+      renderCart();
+      showToast(`${product.name} ADDED TO BAG`);
+
+      // Animate badge bump
+      const navBadge = document.getElementById('nav-cart-count');
+      navBadge.classList.add('scale-125');
+      setTimeout(() => navBadge.classList.remove('scale-125'), 250);
+
+      // Button text feedback ("ADDED ✓")
+      if (btnEl) {
+        const originalText = btnEl.textContent;
+        btnEl.textContent = 'ADDED ✓';
+        setTimeout(() => {
+          btnEl.textContent = originalText;
+        }, 1200);
+      }
+    }
+
+    function updateQty(productId, delta) {
+      const item = cart.find((i) => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter((i) => i.id !== productId);
+      }
+      renderCart();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter((i) => i.id !== productId);
+      renderCart();
+    }
+
+    function renderCart() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      document.getElementById('nav-cart-count').textContent = totalItems;
+      document.getElementById('mobile-cart-count').textContent = totalItems;
+      document.getElementById('drawer-cart-count').textContent = `(${totalItems})`;
+      document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+
+      const container = document.getElementById('cart-items-container');
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-64 flex flex-col items-center justify-center text-center">
+            <p class="text-xs tracking-ultra text-muted uppercase">YOUR BAG IS EMPTY</p>
+            <p class="mt-2 text-[11px] text-muted font-light max-w-[210px]">Explore our Spring hydroponic collection to bring quiet greenery home.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map((item) => `
+        <div class="py-5 flex items-center justify-between gap-4">
+          <div class="w-16 h-20 bg-[#EFEFEF] rounded-sm flex items-end justify-center p-1.5 shrink-0 overflow-hidden">
+            <div class="w-12 h-16 flex items-end justify-center">${item.art}</div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display font-medium text-xs tracking-ultra text-charcoal uppercase">${item.name}</h4>
+              <span class="text-xs text-charcoal font-medium">$${(item.price * item.qty).toFixed(0)}</span>
+            </div>
+            <p class="text-[10px] text-muted mt-0.5 truncate">${item.vessel}</p>
+            <div class="mt-3 flex items-center justify-between">
+              <div class="inline-flex items-center border border-hairline rounded-sm">
+                <button onclick="updateQty('${item.id}', -1)" class="px-2.5 py-1 text-xs text-muted hover:text-charcoal">−</button>
+                <span class="px-2.5 py-1 text-[11px] font-medium text-charcoal">${item.qty}</span>
+                <button onclick="updateQty('${item.id}', 1)" class="px-2.5 py-1 text-xs text-muted hover:text-charcoal">+</button>
+              </div>
+              <button onclick="removeFromCart('${item.id}')" class="text-[9px] tracking-wide2 text-muted hover:text-charcoal uppercase underline">
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Cart Drawer Open/Close
+    function toggleCart(open) {
+      const drawer = document.getElementById('cart-drawer');
+      const backdrop = document.getElementById('cart-backdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        setTimeout(() => backdrop.classList.remove('opacity-0'), 10);
+        drawer.classList.remove('translate-x-full');
+      } else {
+        backdrop.classList.add('opacity-0');
+        drawer.classList.add('translate-x-full');
+        setTimeout(() => backdrop.classList.add('hidden'), 300);
+      }
+    }
+
+    function handleCheckout() {
+      if (cart.length === 0) {
+        showToast('YOUR BAG IS CURRENTLY EMPTY');
+        return;
+      }
+      toggleCart(false);
+      cart = [];
+      renderCart();
+      showToast('ORDER CONFIRMED — THANK YOU');
+    }
+
+    // Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const path = document.getElementById('menu-icon-path');
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        path.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+      } else {
+        menu.classList.add('hidden');
+        path.setAttribute('d', 'M4 7h16M4 17h16');
+      }
+    }
+
+    // Quick View Modal
+    function openQuickView(productId) {
+      const item = products[productId];
+      if (!item) return;
+
+      document.getElementById('qv-art').innerHTML = item.art;
+      document.getElementById('qv-title').textContent = item.name;
+      document.getElementById('qv-price').textContent = `$${item.price}.00`;
+      document.getElementById('qv-desc').textContent = item.desc;
+      document.getElementById('qv-vessel').textContent = item.vessel;
+      document.getElementById('qv-dim').textContent = item.dim;
+      document.getElementById('qv-care').textContent = item.care;
+
+      const addBtn = document.getElementById('qv-add-btn');
+      addBtn.onclick = () => {
+        addToCart(item.id);
+        closeQuickView();
+        toggleCart(true);
+      };
+
+      const modal = document.getElementById('quickview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuickView() {
+      const modal = document.getElementById('quickview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Editorial Info Modal (OUR STORY / BLOG / CONTACT)
+    function openInfoModal(type) {
+      const content = document.getElementById('info-modal-content');
+      if (type === 'story') {
+        content.innerHTML = `
+          <span class="text-[9px] tracking-ultra text-muted uppercase">ARCHITECTURAL BOTANY</span>
+          <h3 class="mt-2 font-display font-medium text-lg tracking-ultra text-charcoal uppercase">OUR STORY</h3>
+          <div class="w-5 h-[1px] bg-charcoal/30 my-4"></div>
+          <p class="text-xs leading-relaxed text-muted font-light">
+            Founded on Scandinavian principles of quiet restraint, LO pairs living hydroponic botanicals with hand-blown borosilicate glass vessels. Each piece is curated to bring calm architectural presence and effortless care into contemporary living spaces.
+          </p>
+        `;
+      } else if (type === 'blog') {
+        content.innerHTML = `
+          <span class="text-[9px] tracking-ultra text-muted uppercase">JOURNAL · ISSUE 04</span>
+          <h3 class="mt-2 font-display font-medium text-lg tracking-ultra text-charcoal uppercase">WATER & LIGHT</h3>
+          <div class="w-5 h-[1px] bg-charcoal/30 my-4"></div>
+          <p class="text-xs leading-relaxed text-muted font-light">
+            Hydroponic foliage thrives on purity. Refresh vessel water every seven days with filtered room-temperature water, and place your glass piece two meters from a north- or east-facing window for gentle, diffused daylight.
+          </p>
+        `;
+      } else {
+        content.innerHTML = `
+          <span class="text-[9px] tracking-ultra text-muted uppercase">ATELIER INQUIRIES</span>
+          <h3 class="mt-2 font-display font-medium text-lg tracking-ultra text-charcoal uppercase">CONTACT US</h3>
+          <div class="w-5 h-[1px] bg-charcoal/30 my-4"></div>
+          <p class="text-xs leading-relaxed text-muted font-light mb-5">
+            For bespoke interior styling, trade orders, or care consultations:
+          </p>
+          <div class="space-y-2 text-xs text-charcoal">
+            <p><span class="text-muted">Studio:</span> Bredgade 45, 1260 København K</p>
+            <p><span class="text-muted">Email:</span> atelier@lo-botanical.dk</p>
+          </div>
+        `;
+      }
+      const modal = document.getElementById('info-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInfoModal() {
+      const modal = document.getElementById('info-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Minimalist Toast Feedback
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    // ==================== CRUMPLED PAPER REVEAL (CANVAS 2D 3D-MESH ENGINE) ====================
+    let paperAnimStartTime = 0;
+
+    function replayCrumpledPaper() {
+      paperAnimStartTime = performance.now();
+    }
+
+    function initCrumpledPaperReveal() {
+      const stage = document.getElementById('paper-canvas-stage');
+      const canvas = document.getElementById('crumpled-paper-canvas');
+      const phaseLabel = document.getElementById('paper-phase-label');
+      if (!stage || !canvas) return;
+
+      const ctx = canvas.getContext('2d');
+
+      // 1. Build High-Resolution Offscreen Lombok Exhibition Poster (No CORS taint)
+      const posterW = 720;
+      const posterH = 960;
+      const posterCanvas = document.createElement('canvas');
+      posterCanvas.width = posterW;
+      posterCanvas.height = posterH;
+      const pCtx = posterCanvas.getContext('2d');
+
+      function buildPosterTexture() {
+        // Pure white archival paper base
+        pCtx.fillStyle = '#FFFFFF';
+        pCtx.fillRect(0, 0, posterW, posterH);
+
+        // Outer architectural hairline border
+        pCtx.strokeStyle = '#E2E2E2';
+        pCtx.lineWidth = 2;
+        pCtx.strokeRect(36, 36, posterW - 72, posterH - 72);
+
+        // Upper cool-gray studio field
+        pCtx.fillStyle = '#F4F4F4';
+        pCtx.fillRect(64, 64, posterW - 128, 570);
+
+        // Subtle studio horizon table plane
+        pCtx.fillStyle = '#EAEAEA';
+        pCtx.fillRect(64, 510, posterW - 128, 124);
+
+        // Top-left & Top-right studio metadata on poster
+        pCtx.fillStyle = '#1A1A1A';
+        pCtx.font = '600 18px Montserrat, sans-serif';
+        pCtx.fillText('LO', 96, 114);
+
+        pCtx.fillStyle = '#7A7A7A';
+        pCtx.font = '500 12px Montserrat, sans-serif';
+        pCtx.fillText('STUDY  NO. 05  /  SPRING', posterW - 265, 112);
+
+        // Draw minimalist glass apothecary vessel + botanical eucalyptus branch on poster
+        pCtx.save();
+        pCtx.translate(posterW * 0.5, 430);
+
+        // Soft vessel shadow on studio table
+        pCtx.fillStyle = 'rgba(26, 26, 26, 0.08)';
+        pCtx.beginPath();
+        pCtx.ellipse(0, 128, 62, 9, 0, 0, Math.PI * 2);
+        pCtx.fill();
+
+        // Botanical stems
+        pCtx.strokeStyle = '#4B5D46';
+        pCtx.lineWidth = 4.2;
+        pCtx.lineCap = 'round';
+        pCtx.beginPath();
+        pCtx.moveTo(6, 106);
+        pCtx.bezierCurveTo(-4, 15, -35, -105, -135, -235);
+        pCtx.stroke();
+
+        pCtx.strokeStyle = '#63755D';
+        pCtx.lineWidth = 3.4;
+        pCtx.beginPath();
+        pCtx.moveTo(-4, 104);
+        pCtx.bezierCurveTo(4, 10, 22, -90, 92, -210);
+        pCtx.stroke();
+
+        // Eucalyptus foliage leaves
+        const leaves = [
+          { x: -16, y: -25, rx: 22, ry: 13, rot: -0.55, c: '#556850' },
+          { x: -48, y: -58, rx: 25, ry: 14, rot: 0.42, c: '#74876E' },
+          { x: -34, y: -102, rx: 24, ry: 14, rot: -0.62, c: '#4B5D46' },
+          { x: -78, y: -120, rx: 26, ry: 15, rot: 0.35, c: '#7D9077' },
+          { x: -66, y: -162, rx: 23, ry: 13, rot: -0.52, c: '#556850' },
+          { x: -110, y: -175, rx: 22, ry: 13, rot: 0.28, c: '#74876E' },
+          { x: -102, y: -212, rx: 19, ry: 11, rot: -0.45, c: '#4B5D46' },
+          { x: -136, y: -236, rx: 16, ry: 9.5, rot: -0.32, c: '#667960' },
+          { x: 24, y: -62, rx: 21, ry: 12.5, rot: 0.58, c: '#6B7E65' },
+          { x: 52, y: -104, rx: 23, ry: 13.5, rot: -0.38, c: '#556850' },
+          { x: 46, y: -146, rx: 21, ry: 12, rot: 0.52, c: '#7B8E75' },
+          { x: 78, y: -176, rx: 19, ry: 11, rot: -0.35, c: '#63755D' },
+          { x: 92, y: -210, rx: 15, ry: 9, rot: 0.25, c: '#7B8E75' }
+        ];
+        leaves.forEach((lf) => {
+          pCtx.save();
+          pCtx.translate(lf.x, lf.y);
+          pCtx.rotate(lf.rot);
+          pCtx.fillStyle = lf.c;
+          pCtx.beginPath();
+          pCtx.ellipse(0, 0, lf.rx, lf.ry, 0, 0, Math.PI * 2);
+          pCtx.fill();
+          pCtx.restore();
+        });
+
+        // Borosilicate glass cylinder vase
+        const vW = 76;
+        const vH = 156;
+        const vX = -vW / 2;
+        const vY = -30;
+
+        // Water body
+        pCtx.fillStyle = 'rgba(205, 215, 210, 0.52)';
+        pCtx.fillRect(vX + 2, vY + 58, vW - 4, vH - 64);
+
+        // Glass outline & rim
+        pCtx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+        pCtx.strokeStyle = '#C4CCC8';
+        pCtx.lineWidth = 2;
+        pCtx.beginPath();
+        pCtx.roundRect(vX, vY, vW, vH, 12);
+        pCtx.fill();
+        pCtx.stroke();
+
+        // Glass specular highlight
+        pCtx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        pCtx.fillRect(vX + 10, vY + 14, 5, vH - 28);
+        pCtx.restore();
+
+        // Bottom Editorial Typography Block
+        pCtx.fillStyle = '#7A7A7A';
+        pCtx.font = '500 13px Montserrat, sans-serif';
+        pCtx.fillText('+   S P R I N G   C O L L E C T I O N', 68, 692);
+
+        pCtx.fillStyle = '#1A1A1A';
+        pCtx.font = '500 44px Montserrat, sans-serif';
+        pCtx.fillText('L O M B O K', 66, 756);
+
+        pCtx.fillStyle = '#1A1A1A';
+        pCtx.fillRect(68, 782, 34, 1.5);
+
+        pCtx.fillStyle = '#7A7A7A';
+        pCtx.font = '300 15px "Plus Jakarta Sans", sans-serif';
+        pCtx.fillText('Hydroponic Eucalyptus Cinerea in Hand-Blown Glass', 68, 822);
+        pCtx.fillText('Copenhagen Botanical Archive — Limited Edition Print', 68, 846);
+
+        pCtx.fillStyle = '#1A1A1A';
+        pCtx.font = '500 13px Montserrat, sans-serif';
+        pCtx.fillText('01  /  04', posterW - 128, 846);
+      }
+
+      buildPosterTexture();
+
+      // 2. Build Triangular Mesh Grid with Organic Crumple Perturbations
+      const cols = 18;
+      const rows = 24;
+      const vertices = [];
+      const triangles = [];
+
+      // Deterministic pseudo-random helper for authentic paper crease facets
+      function hash2D(x, y) {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      }
+
+      const maxRadius = Math.hypot(0.5, 0.5);
+
+      for (let r = 0; r <= rows; r++) {
+        for (let c = 0; c <= cols; c++) {
+          const isEdge = r === 0 || r === rows || c === 0 || c === cols;
+          // Subtle interior vertex jitter so crease facets look organic like real crumpled paper
+          const jitterU = isEdge ? 0 : (hash2D(c, r) - 0.5) * (0.42 / cols);
+          const jitterV = isEdge ? 0 : (hash2D(r + 19, c + 7) - 0.5) * (0.42 / rows);
+
+          const u = Math.min(1, Math.max(0, c / cols + jitterU));
+          const v = Math.min(1, Math.max(0, r / rows + jitterV));
+
+          // Normalized flat coordinates centered at (0, 0)
+          const nx = u - 0.5;
+          const ny = v - 0.5;
+          const distNorm = Math.hypot(nx, ny) / maxRadius; // 0 at center, 1 at corners
+
+          // Residual micro-creases when flat so faint paper light & shadow remain visible
+          const creaseWave =
+            Math.sin(u * 19.0 + v * 13.0) * 0.0045 +
+            Math.cos(u * 27.0 - v * 21.0) * 0.0035 +
+            (hash2D(c * 3, r * 5) - 0.5) * 0.005;
+
+          // Crumpled ball 3D target coordinates (folded angular sphere cluster)
+          const theta = u * Math.PI * 2.15 + (hash2D(c, r * 2) - 0.5) * 0.9;
+          const phi = v * Math.PI * 0.92 + 0.04 * Math.PI + (hash2D(c * 2, r) - 0.5) * 0.75;
+          const foldDepth = 0.145 + hash2D(c + 41, r + 13) * 0.075 + Math.sin(c * 2.3 + r * 1.9) * 0.028;
+
+          const cx = foldDepth * Math.sin(phi) * Math.cos(theta);
+          const cy = foldDepth * Math.cos(phi) * 1.08;
+          const cz = foldDepth * Math.sin(phi) * Math.sin(theta);
+
+          vertices.push({
+            u,
+            v,
+            fx: nx,
+            fy: ny,
+            fz: creaseWave,
+            cx,
+            cy,
+            cz,
+            distNorm,
+            px: 0,
+            py: 0,
+            wx: 0,
+            wy: 0,
+            wz: 0
+          });
+        }
+      }
+
+      // Build triangles (alternating diagonal split per quad for realistic multi-directional paper folds)
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i0 = r * (cols + 1) + c;
+          const i1 = i0 + 1;
+          const i2 = (r + 1) * (cols + 1) + c;
+          const i3 = i2 + 1;
+
+          if ((r + c) % 2 === 0) {
+            triangles.push({ a: i0, b: i1, c: i3, avgZ: 0 });
+            triangles.push({ a: i0, b: i3, c: i2, avgZ: 0 });
+          } else {
+            triangles.push({ a: i0, b: i1, c: i2, avgZ: 0 });
+            triangles.push({ a: i1, b: i3, c: i2, avgZ: 0 });
+          }
+        }
+      }
+
+      // Easing curves: Elastic overshoot for paper snap-open, smooth cubic for re-crumple
+      function easeOutBack(t) {
+        const c1 = 1.45;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      // Responsive canvas sizing
+      let viewW = 0;
+      let viewH = 0;
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = rect.width;
+        viewH = rect.height;
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      // Click anywhere on canvas stage to immediately replay from crumpled ball
+      stage.addEventListener('click', () => {
+        replayCrumpledPaper();
+      });
+
+      // Timeline durations (ms)
+      const T_BALL_SPIN = 900;     // Phase 0: Rotating crumpled paper ball
+      const T_UNFOLD = 2300;       // Phase 1: Rotating & unfolding center -> outward with bounce
+      const T_HOLD_FLAT = 2400;    // Phase 2: Hold crisp flat poster with faint crease shadows
+      const T_RECRUMPLE = 1900;    // Phase 3: Crumple back from outer edges -> center into ball
+      const T_CYCLE = T_BALL_SPIN + T_UNFOLD + T_HOLD_FLAT + T_RECRUMPLE;
+
+      paperAnimStartTime = performance.now();
+
+      // Normalized light direction (top-left front studio key light)
+      const lx = -0.45;
+      const ly = -0.62;
+      const lz = 0.64;
+      const lLen = Math.hypot(lx, ly, lz);
+      const lightDir = { x: lx / lLen, y: ly / lLen, z: lz / lLen };
+
+      function renderFrame(now) {
+        const elapsed = (now - paperAnimStartTime) % T_CYCLE;
+
+        // Determine global stage state & rotation angle
+        let mode = 'ball';
+        let phaseT = 0;
+        let rotY = 0;
+        let rotX = 0;
+        let rotZ = 0;
+        let flatnessGlobal = 0;
+
+        if (elapsed < T_BALL_SPIN) {
+          mode = 'ball';
+          phaseT = elapsed / T_BALL_SPIN;
+          const spinProgress = phaseT;
+          rotY = -0.65 + spinProgress * 0.65;
+          rotX = 0.28 * Math.cos(spinProgress * Math.PI * 0.5);
+          rotZ = -0.22 * (1 - spinProgress);
+          flatnessGlobal = 0;
+          if (phaseLabel && phaseLabel.dataset.state !== 'ball') {
+            phaseLabel.textContent = 'CRUMPLED STATE';
+            phaseLabel.dataset.state = 'ball';
+          }
+        } else if (elapsed < T_BALL_SPIN + T_UNFOLD) {
+          mode = 'unfold';
+          phaseT = (elapsed - T_BALL_SPIN) / T_UNFOLD;
+          const rotEase = 1 - Math.pow(1 - phaseT, 3);
+          rotY = (1 - rotEase) * 1.35;
+          rotX = (1 - rotEase) * 0.26;
+          rotZ = (1 - rotEase) * 0.18;
+          flatnessGlobal = Math.min(1, phaseT * 1.15);
+          if (phaseLabel && phaseLabel.dataset.state !== 'unfold') {
+            phaseLabel.textContent = 'UNFOLDING';
+            phaseLabel.dataset.state = 'unfold';
+          }
+        } else if (elapsed < T_BALL_SPIN + T_UNFOLD + T_HOLD_FLAT) {
+          mode = 'flat';
+          phaseT = (elapsed - T_BALL_SPIN - T_UNFOLD) / T_HOLD_FLAT;
+          rotY = 0;
+          rotX = 0;
+          rotZ = 0;
+          flatnessGlobal = 1;
+          if (phaseLabel && phaseLabel.dataset.state !== 'flat') {
+            phaseLabel.textContent = 'ARCHIVAL PRINT';
+            phaseLabel.dataset.state = 'flat';
+          }
+        } else {
+          mode = 'recrumple';
+          phaseT = (elapsed - T_BALL_SPIN - T_UNFOLD - T_HOLD_FLAT) / T_RECRUMPLE;
+          const rotEase = easeInOutCubic(phaseT);
+          rotY = rotEase * -0.65;
+          rotX = rotEase * 0.28;
+          rotZ = rotEase * -0.22;
+          flatnessGlobal = 1 - rotEase;
+          if (phaseLabel && phaseLabel.dataset.state !== 'recrumple') {
+            phaseLabel.textContent = 'RE-CRUMPLING';
+            phaseLabel.dataset.state = 'recrumple';
+          }
+        }
+
+        // Clear studio stage background
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        // Compute responsive poster scale
+        const maxPosterH = viewH * 0.78;
+        const maxPosterW = viewW * 0.82;
+        const aspect = posterW / posterH;
+        let baseH = maxPosterH;
+        let baseW = baseH * aspect;
+        if (baseW > maxPosterW) {
+          baseW = maxPosterW;
+          baseH = baseW / aspect;
+        }
+
+        const centerX = viewW * 0.5;
+        const centerY = viewH * 0.48;
+        const fov = 2.4;
+
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX);
+        const sinX = Math.sin(rotX);
+        const cosZ = Math.cos(rotZ);
+        const sinZ = Math.sin(rotZ);
+
+        // 3. Interpolate & Project All Mesh Vertices
+        for (let i = 0; i < vertices.length; i++) {
+          const v = vertices[i];
+          let uFactor = 0;
+
+          if (mode === 'ball') {
+            uFactor = 0;
+          } else if (mode === 'flat') {
+            uFactor = 1;
+          } else if (mode === 'unfold') {
+            // Center-outward radial wave with slight elastic bounce at completion
+            const delay = v.distNorm * 0.34;
+            const localT = Math.max(0, Math.min(1, (phaseT - delay) / (1 - delay)));
+            uFactor = easeOutBack(localT);
+          } else if (mode === 'recrumple') {
+            // Outer-edge-inward radial crumpling wave
+            const delay = (1 - v.distNorm) * 0.36;
+            const localT = Math.max(0, Math.min(1, (phaseT - delay) / (1 - delay)));
+            uFactor = 1 - easeInOutCubic(localT);
+          }
+
+          // Interpolate between crumpled ball (cx, cy, cz) and flat sheet (fx, fy, fz)
+          const ix = v.cx + (v.fx - v.cx) * uFactor;
+          const iy = v.cy + (v.fy - v.cy) * uFactor;
+          const iz = v.cz + (v.fz - v.cz) * uFactor;
+
+          // Scale normalized coordinates to poster aspect ratio
+          let x = ix * baseW;
+          let y = iy * baseH;
+          let z = iz * baseW;
+
+          // Apply 3D rotations (Z -> Y -> X)
+          const x1 = x * cosZ - y * sinZ;
+          const y1 = x * sinZ + y * cosZ;
+          x = x1;
+          y = y1;
+
+          const x2 = x * cosY + z * sinY;
+          const z2 = -x * sinY + z * cosY;
+          x = x2;
+          z = z2;
+
+          const y3 = y * cosX - z * sinX;
+          const z3 = y * sinX + z * cosX;
+          y = y3;
+          z = z3;
+
+          v.wx = x;
+          v.wy = y;
+          v.wz = z;
+
+          // Perspective projection
+          const camDist = baseW * fov;
+          const scale = camDist / (camDist - z);
+          v.px = centerX + x * scale;
+          v.py = centerY + y * scale;
+        }
+
+        // 4. Render Dynamic Ground Shadow (Morphs from small ball shadow to full poster shadow)
+        ctx.save();
+        const shadowY = centerY + baseH * 0.5 + 22;
+        const shadowW = baseW * (0.34 + 0.66 * flatnessGlobal);
+        const shadowH = 14 + 10 * (1 - flatnessGlobal);
+        const shadowGrad = ctx.createRadialGradient(
+          centerX,
+          shadowY,
+          shadowW * 0.08,
+          centerX,
+          shadowY,
+          shadowW * 0.62
+        );
+        const shadowAlpha = 0.16 - 0.05 * flatnessGlobal;
+        shadowGrad.addColorStop(0, `rgba(26, 26, 26, ${shadowAlpha})`);
+        shadowGrad.addColorStop(0.65, `rgba(26, 26, 26, ${shadowAlpha * 0.45})`);
+        shadowGrad.addColorStop(1, 'rgba(26, 26, 26, 0)');
+        ctx.fillStyle = shadowGrad;
+        ctx.beginPath();
+        ctx.ellipse(centerX, shadowY, shadowW * 0.65, shadowH, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 5. Depth-Sort Triangles Back-to-Front (Painter's Algorithm)
+        for (let i = 0; i < triangles.length; i++) {
+          const tri = triangles[i];
+          tri.avgZ = (vertices[tri.a].wz + vertices[tri.b].wz + vertices[tri.c].wz) / 3;
+        }
+        triangles.sort((t1, t2) => t1.avgZ - t2.avgZ);
+
+        // 6. Render Each Triangle with Affine Texture Mapping, Backface Shading & Crease Lighting
+        for (let i = 0; i < triangles.length; i++) {
+          const tri = triangles[i];
+          const v0 = vertices[tri.a];
+          const v1 = vertices[tri.b];
+          const v2 = vertices[tri.c];
+
+          // 3D Edge vectors for surface normal
+          const ux = v1.wx - v0.wx;
+          const uy = v1.wy - v0.wy;
+          const uz = v1.wz - v0.wz;
+
+          const vx = v2.wx - v0.wx;
+          const vy = v2.wy - v0.wy;
+          const vz = v2.wz - v0.wz;
+
+          // Cross product (u x v)
+          let nx = uy * vz - uz * vy;
+          let ny = uz * vx - ux * vz;
+          let nz = ux * vy - uy * vx;
+
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          nx /= nLen;
+          ny /= nLen;
+          nz /= nLen;
+
+          // 2D Screen-space signed area to verify front vs back facing
+          const cross2D = (v1.px - v0.px) * (v2.py - v0.py) - (v1.py - v0.py) * (v2.px - v0.px);
+          const isFront = cross2D >= 0;
+
+          // Flip normal if back-facing so lighting computes properly on paper back
+          const fnx = isFront ? nx : -nx;
+          const fny = isFront ? ny : -ny;
+          const fnz = isFront ? nz : -nz;
+
+          const ndotl = Math.max(-1, Math.min(1, fnx * lightDir.x + fny * lightDir.y + fnz * lightDir.z));
+
+          // Slight centroid expansion (0.45px) to eliminate subpixel canvas hairline seams
+          const cx2d = (v0.px + v1.px + v2.px) / 3;
+          const cy2d = (v0.py + v1.py + v2.py) / 3;
+          const bleed = 0.45;
+          const e0x = v0.px + ((v0.px - cx2d) / (Math.hypot(v0.px - cx2d, v0.py - cy2d) || 1)) * bleed;
+          const e0y = v0.py + ((v0.py - cy2d) / (Math.hypot(v0.px - cx2d, v0.py - cy2d) || 1)) * bleed;
+          const e1x = v1.px + ((v1.px - cx2d) / (Math.hypot(v1.px - cx2d, v1.py - cy2d) || 1)) * bleed;
+          const e1y = v1.py + ((v1.py - cy2d) / (Math.hypot(v1.px - cx2d, v1.py - cy2d) || 1)) * bleed;
+          const e2x = v2.px + ((v2.px - cx2d) / (Math.hypot(v2.px - cx2d, v2.py - cy2d) || 1)) * bleed;
+          const e2y = v2.py + ((v2.py - cy2d) / (Math.hypot(v2.px - cx2d, v2.py - cy2d) || 1)) * bleed;
+
+          if (!isFront) {
+            // Back of the paper: shaded cool gray matching Lombok palette (#EAEAEA / #D6D6D6)
+            const shade = Math.round(212 + ndotl * 26);
+            ctx.beginPath();
+            ctx.moveTo(e0x, e0y);
+            ctx.lineTo(e1x, e1y);
+            ctx.lineTo(e2x, e2y);
+            ctx.closePath();
+            ctx.fillStyle = `rgb(${shade}, ${shade}, ${shade})`;
+            ctx.fill();
+          } else {
+            // Front of the paper: Affine UV texture mapping via setTransform + clip
+            const sx0 = v0.u * posterW;
+            const sy0 = v0.v * posterH;
+            const sx1 = v1.u * posterW;
+            const sy1 = v1.v * posterH;
+            const sx2 = v2.u * posterW;
+            const sy2 = v2.v * posterH;
+
+            const denom = sx0 * (sy2 - sy1) - sx1 * sy2 + sx2 * sy1 + (sx1 - sx2) * sy0;
+            if (Math.abs(denom) > 0.0001) {
+              const m11 = -(sy0 * (v2.px - v1.px) - sy1 * v2.px + sy2 * v1.px + (sy1 - sy2) * v0.px) / denom;
+              const m12 = (sy1 * v2.py + sy0 * (v1.py - v2.py) - sy2 * v1.py + (sy2 - sy1) * v0.py) / denom;
+              const m21 = (sx0 * (v2.px - v1.px) - sx1 * v2.px + sx2 * v1.px + (sx1 - sx2) * v0.px) / denom;
+              const m22 = -(sx1 * v2.py + sx0 * (v1.py - v2.py) - sx2 * v1.py + (sx2 - sx1) * v0.py) / denom;
+              const dx =
+                (sx0 * (sy2 * v1.px - sy1 * v2.px) +
+                  sy0 * (sx1 * v2.px - sx2 * v1.px) +
+                  (sx2 * sy1 - sx1 * sy2) * v0.px) /
+                denom;
+              const dy =
+                (sx0 * (sy2 * v1.py - sy1 * v2.py) +
+                  sy0 * (sx1 * v2.py - sx2 * v1.py) +
+                  (sx2 * sy1 - sx1 * sy2) * v0.py) /
+                denom;
+
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(e0x, e0y);
+              ctx.lineTo(e1x, e1y);
+              ctx.lineTo(e2x, e2y);
+              ctx.closePath();
+              ctx.clip();
+
+              ctx.transform(m11, m12, m21, m22, dx, dy);
+              ctx.drawImage(posterCanvas, 0, 0);
+              ctx.restore();
+
+              // Crease Light & Shadow Overlay (leaves subtle archival paper crease highlights even when flat)
+              const neutralLight = 0.64; // Matches front-facing flat poster illumination
+              const lightDelta = ndotl - neutralLight;
+              if (Math.abs(lightDelta) > 0.012) {
+                ctx.beginPath();
+                ctx.moveTo(e0x, e0y);
+                ctx.lineTo(e1x, e1y);
+                ctx.lineTo(e2x, e2y);
+                ctx.closePath();
+                if (lightDelta < 0) {
+                  // Crease shadow
+                  const shadowOpacity = Math.min(0.48, -lightDelta * 0.42);
+                  ctx.fillStyle = `rgba(26, 26, 26, ${shadowOpacity.toFixed(3)})`;
+                } else {
+                  // Crease ridge highlight
+                  const highlightOpacity = Math.min(0.32, lightDelta * 0.45);
+                  ctx.fillStyle = `rgba(255, 255, 255, ${highlightOpacity.toFixed(3)})`;
+                }
+                ctx.fill();
+              }
+            }
+          }
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    // ==================== DIGITAL RAIN TELEMETRY (MATRIX RAIN CANVAS 2D) ====================
+    let matrixController = null;
+
+    function toggleMatrixDensity() {
+      if (matrixController) {
+        matrixController.toggleDensity();
+      }
+    }
+
+    function resetMatrixStream() {
+      if (matrixController) {
+        matrixController.resetDrops(true);
+      }
+    }
+
+    function initMatrixRain() {
+      const section = document.getElementById('matrix-section');
+      const canvas = document.getElementById('matrix-rain-canvas');
+      const densityBtn = document.getElementById('matrix-density-btn');
+      if (!section || !canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      const katakana = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+      const latinAndDigits = 'LOMBOKSTUDIO0123456789';
+      const glyphPool = (katakana + latinAndDigits).split('');
+
+      let isCompact = true;
+      let fontSize = 14;
+      let viewW = 0;
+      let viewH = 0;
+      let columns = 0;
+      let drops = [];
+      let prevChars = [];
+      let pointerCol = -1;
+      let pointerRow = -1;
+      let lastTick = 0;
+      const tickInterval = 55; // ~55ms per step
+
+      function randomGlyph() {
+        return glyphPool[Math.floor(Math.random() * glyphPool.length)];
+      }
+
+      function setupGrid(hardClear = true) {
+        const rect = section.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = Math.max(1, rect.width);
+        viewH = Math.max(1, rect.height);
+
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        fontSize = isCompact ? 14 : 20;
+        const nextColumns = Math.max(1, Math.floor(viewW / fontSize));
+        const maxRows = Math.ceil(viewH / fontSize);
+
+        const nextDrops = new Array(nextColumns);
+        const nextPrevChars = new Array(nextColumns);
+
+        for (let i = 0; i < nextColumns; i++) {
+          if (!hardClear && i < drops.length) {
+            nextDrops[i] = drops[i];
+            nextPrevChars[i] = prevChars[i] || randomGlyph();
+          } else {
+            // Stagger starting positions from above viewport down through the screen
+            nextDrops[i] = Math.floor(Math.random() * (maxRows + 24)) - 24;
+            nextPrevChars[i] = randomGlyph();
+          }
+        }
+
+        columns = nextColumns;
+        drops = nextDrops;
+        prevChars = nextPrevChars;
+
+        // Fill solid charcoal base on fresh init/reset
+        ctx.fillStyle = '#1A1A1A';
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
+
+      setupGrid(true);
+
+      // Adaptive ResizeObserver for responsive column recalculation
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          setupGrid(false);
+        });
+        ro.observe(section);
+      } else {
+        window.addEventListener('resize', () => setupGrid(false));
+      }
+
+      // Pointer hover interaction: highlights nearby columns
+      section.addEventListener('pointermove', (e) => {
+        const rect = section.getBoundingClientRect();
+        const relX = e.clientX - rect.left;
+        const relY = e.clientY - rect.top;
+        pointerCol = Math.floor(relX / fontSize);
+        pointerRow = Math.floor(relY / fontSize);
+      });
+
+      section.addEventListener('pointerleave', () => {
+        pointerCol = -1;
+        pointerRow = -1;
+      });
+
+      // Expose interactive controls
+      matrixController = {
+        toggleDensity() {
+          isCompact = !isCompact;
+          if (densityBtn) {
+            densityBtn.textContent = isCompact ? 'DENSITY: COMPACT' : 'DENSITY: WIDE';
+          }
+          setupGrid(true);
+        },
+        resetDrops(hardClear) {
+          setupGrid(hardClear);
+        }
+      };
+
+      function stepMatrix(now) {
+        requestAnimationFrame(stepMatrix);
+
+        // Pause updates when tab is hidden for battery efficiency
+        if (document.hidden) return;
+        if (now - lastTick < tickInterval) return;
+        lastTick = now;
+
+        // Translucent charcoal wash creates the fading monochrome trail
+        ctx.fillStyle = 'rgba(26, 26, 26, 0.14)';
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        ctx.font = `500 ${fontSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+        ctx.textBaseline = 'top';
+
+        const maxRows = Math.ceil(viewH / fontSize);
+
+        for (let i = 0; i < columns; i++) {
+          const x = i * fontSize;
+          const currentRow = drops[i];
+          const prevRow = currentRow - 1;
+
+          // Demote previous head glyph to cool gray so only the newest glyph stays crisp pure white
+          if (prevRow >= 0 && prevRow <= maxRows) {
+            ctx.fillStyle = '#1A1A1A';
+            ctx.fillRect(x, prevRow * fontSize, fontSize, fontSize);
+            ctx.fillStyle = '#8C8C8C';
+            ctx.fillText(prevChars[i], x, prevRow * fontSize);
+          }
+
+          // Draw new brightest leading glyph
+          const glyph = randomGlyph();
+          prevChars[i] = glyph;
+
+          if (currentRow >= 0 && currentRow <= maxRows) {
+            const isPointerNear =
+              pointerCol >= 0 &&
+              Math.abs(i - pointerCol) <= 2 &&
+              Math.abs(currentRow - pointerRow) <= 3;
+
+            ctx.save();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.shadowColor = isPointerNear ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.35)';
+            ctx.shadowBlur = isPointerNear ? 10 : 4;
+            ctx.fillText(glyph, x, currentRow * fontSize);
+            ctx.restore();
+          }
+
+          // Advance column drop; randomly reset to top once past bottom edge
+          drops[i] += 1;
+          if (drops[i] * fontSize > viewH && Math.random() > 0.972) {
+            drops[i] = -Math.floor(Math.random() * 10);
+          }
+        }
+      }
+
+      requestAnimationFrame(stepMatrix);
+    }
+  </script>
+</body>
+</html>
